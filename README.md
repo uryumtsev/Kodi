@@ -934,6 +934,14 @@ PHP-классы формируют JSON, который используетс�
 
 ---
 
+## Documentation
+
+- [Main Documentation](README.md)
+- [Python Addons Developer Documentation](source/README.md)
+- [PHP JSON Builders](models/README.md)
+
+---
+
 ## Автор и проект
 
 **GitHub:** [uryumtsev/Kodi](https://github.com/uryumtsev/Kodi)
@@ -945,3 +953,4 @@ PHP-классы формируют JSON, который используетс�
 Проект предназначен для разработчиков, которые хотят использовать Kodi в качестве клиентского медиаплеера, получающего динамический контент с собственного веб-сервера или PHP-приложения.
 
 **Kodi — интерфейс и медиаплеер. PHP — управление контентом и данными. JSON API — связующее звено между ними.**
+

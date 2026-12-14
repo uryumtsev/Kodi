@@ -1164,9 +1164,7 @@ $item->addAllArts(
 
 ```php
 $item->addArt(
-    'poster',
-    'C:/Kodi/images/poster.jpg',
-    true
+    'fanart\Comedy.jpg'
 );
 ```
 

@@ -635,40 +635,27 @@ $kodi->addItem($item);
 
 ## 8. Диалоговые окна
 
-### Поиск
+Диалоговые окна позволяют отображать пользователю список доступных действий или вариантов выбора.
 
-```php
-$dialog = new KodiItem();
+Предусмотрено два способа формирования диалогового списка:
 
-$dialog->setId(801)
-    ->setAction(KodiItem::ACTION_DIALOG_SEARCH)
-    ->setTitle('Поиск фильма')
-    ->setPath('https://example.com/kodi/search');
+- **Локальная генерация (`openDialogList`)** — элементы создаются на PHP-сервере заранее и передаются в основном JSON-ответе.
+- **Генерация через GET-запрос (`openDialogGet`)** — Kodi самостоятельно запрашивает отдельный URL, а сервер возвращает массив диалоговых элементов.
 
-$kodi->addItem($dialog);
-```
+Для обоих способов используется класс `KodiItem` и метод `toArrayDialog()`, который формирует упрощённую структуру элемента.
 
-### Получение данных
+### 8.1. Локальная генерация списка — openDialogList
 
-```php
-$dialog = new KodiItem();
+При локальной генерации все элементы создаются непосредственно при формировании основного ответа Kodi.
 
-$dialog->setId(802)
-    ->setAction(KodiItem::ACTION_DIALOG_GET)
-    ->setTitle('Получить информацию')
-    ->setPath('https://example.com/kodi/get');
-
-$kodi->addItem($dialog);
-```
-
-### Список вариантов
+Для добавления вариантов используется метод `addDialogItem()`.
 
 ```php
 $dialog = new KodiItem();
 
 $dialog->setId(803)
     ->setAction(KodiItem::ACTION_DIALOG_LIST)
-    ->setTitle('Выберите фильм');
+    ->setTitle('Выберите действие');
 
 $option1 = new KodiItem();
 
@@ -690,38 +677,433 @@ $dialog->addDialogItem($option2);
 $kodi->addItem($dialog);
 ```
 
-`addDialogItem()` формирует упрощённую структуру дочернего элемента через `toArrayDialog()`.
+Дочерние элементы преобразуются методом `toArrayDialog()` и помещаются в поле `dialogItems` основного JSON-ответа.
 
-## 9. Отслеживание воспроизведения
+Пример структуры JSON:
+
+```json
+{
+    "list": [
+        {
+            "id": 803,
+            "action": "openDialogList",
+            "dialogItems": [
+                {
+                    "id": 1,
+                    "action": "play",
+                    "title": "Фильм №1",
+                    "url": "https://example.com/movie1.mp4",
+                    "setIsFolder": 0
+                },
+                {
+                    "id": 2,
+                    "action": "play",
+                    "title": "Фильм №2",
+                    "url": "https://example.com/movie2.mp4",
+                    "setIsFolder": 0
+                }
+            ]
+        }
+    ]
+}
+```
+
+**Особенности:**
+
+- Все элементы формируются заранее.
+- Дополнительный HTTP-запрос для получения списка не требуется.
+- Список передаётся вместе с основным ответом сервера.
+- Содержимое списка обновляется при повторном получении основного ответа.
+
+### 8.2. Генерация списка через GET-запрос — openDialogGet
+
+Этот способ подходит, когда список вариантов нужно формировать отдельно, например на основе базы данных, пользовательского выбора или других динамических параметров.
+
+Основной элемент диалога содержит URL отдельного серверного обработчика:
+
+```php
+$dialog = new KodiItem();
+
+$dialog->setId(802)
+    ->setAction(KodiItem::ACTION_DIALOG_GET)
+    ->setTitle('Выберите видео')
+    ->setPath(
+        Url::to(['/kodi/example-video3/dialogitems'], true)
+    );
+
+$kodi->addItem($dialog);
+```
+
+После выбора диалога Kodi отправляет GET-запрос по указанному адресу.
+
+Сервер должен вернуть **плоский JSON-массив**, а не стандартный объект ответа `Kodi`.
+
+#### Пример генерации элементов
+
+```php
+/**
+ * Создание примеров диалоговых элементов
+ */
+private function getDialogExamples(): array
+{
+    $items = [];
+
+    // Элемент 1: открытие списка
+    $d1 = new KodiItem();
+
+    $d1->setId(101)
+        ->setAction(KodiItem::ACTION_LIST)
+        ->setTitle('List ' . $d1->getId())
+        ->setPath(
+            Url::to([
+                '/kodi/example-video3/index',
+                'id' => $d1->getId()
+            ], true)
+        )
+        ->setBeforeUrl(
+            Url::to([
+                '/kodi/example-video3/before',
+                'id' => $d1->getId()
+            ], true)
+        );
+
+    $items[] = $d1;
+
+    // Элемент 2: поиск
+    $d2 = new KodiItem();
+
+    $d2->setId(102)
+        ->setAction(KodiItem::ACTION_DIALOG_SEARCH)
+        ->setTitle('Поиск')
+        ->setPath(
+            Url::to(['/kodi/example-video3/search'], true)
+        )
+        ->setBeforeUrl(
+            Url::to([
+                '/kodi/example-video3/before',
+                'id' => $d2->getId()
+            ], true)
+        );
+
+    $items[] = $d2;
+
+    // Элемент 3: воспроизведение
+    $d3 = new KodiItem();
+
+    $d3->setId(103)
+        ->setAction(KodiItem::ACTION_PLAY)
+        ->setTitle('Play № 1')
+        ->setTitleMedia('Видео ' . $d3->getId())
+        ->setPath($this->video_example[array_rand($this->video_example)])
+        ->setBeforeUrl(
+            Url::to([
+                '/kodi/example-video3/before',
+                'id' => $d3->getId()
+            ], true)
+        )
+        ->addArt(
+            ['clearlogo'],
+            $this->icon_example[array_rand($this->icon_example)]
+        );
+
+    $items[] = $d3;
+
+    return $items;
+}
+```
+
+В этом примере каждому элементу назначен собственный `before` URL. Это позволяет выполнить серверный обработчик перед соответствующим действием.
+
+#### Yii2 action для возврата списка
+
+```php
+/**
+ * Возвращает список элементов для openDialogGet
+ */
+public function actionDialogitems()
+{
+    $array = [];
+
+    foreach ($this->getDialogExamples() as $item) {
+        $array[] = $item->toArrayDialog();
+    }
+
+    return $this->asJson($array);
+}
+```
+
+Каждый объект `KodiItem` преобразуется методом `toArrayDialog()` в упрощённый массив. Все элементы объединяются в обычный индексированный массив и возвращаются через `asJson()`.
+
+Пример ответа сервера:
+
+```json
+[
+    {
+        "id": 101,
+        "action": "list",
+        "title": "List 101",
+        "url": "https://example.com/kodi/index?id=101",
+        "setIsFolder": 1,
+        "before": "https://example.com/kodi/before?id=101"
+    },
+    {
+        "id": 102,
+        "action": "openDialogSearch",
+        "title": "Поиск",
+        "url": "https://example.com/kodi/search",
+        "setIsFolder": 1,
+        "before": "https://example.com/kodi/before?id=102"
+    },
+    {
+        "id": 103,
+        "action": "play",
+        "title": "Play № 1",
+        "titleMedia": "Видео 103",
+        "url": "https://example.com/video/movie.mp4",
+        "setIsFolder": 0,
+        "before": "https://example.com/kodi/before?id=103",
+        "clearlogo": "https://example.com/images/logo.png"
+    }
+]
+```
+
+Значения URL и ID в примере условные.
+
+### 8.3. Сравнение способов генерации
+
+| Характеристика | openDialogList | openDialogGet |
+|---|---|---|
+| Где создаются элементы | При формировании основного ответа | В отдельном Yii2 action |
+| Как передаются данные | Поле `dialogItems` | Отдельный GET-запрос |
+| Формат данных | Массив внутри элемента | Плоский JSON-массив |
+| Дополнительный запрос | Нет | Да |
+| Динамическое формирование | При создании основного ответа | При каждом запросе |
+| Основной метод | `addDialogItem()` | `toArrayDialog()` |
+
+**Рекомендация:**
+
+Используйте `openDialogList`, если набор вариантов известен заранее и не требует отдельного обращения к серверу.
+
+Используйте `openDialogGet`, если список должен формироваться динамически, зависит от параметров запроса или требует получения актуальных данных из базы.
+
+---
+
+## 9. Callback-обработчики и уведомления
+
+Callback-обработчики позволяют выполнять серверный код в ответ на действия пользователя и события Kodi.
+
+Это общий механизм взаимодействия PHP-бэкенда и Kodi-плагина. Он не ограничивается диалоговыми окнами: соответствующие URL можно назначать обычным элементам списка, элементам внутри диалогов и другим поддерживаемым действиям.
+
+### 9.1. Before — предварительный запрос
+
+Метод `setBeforeUrl()` назначает URL, который должен быть вызван перед выполнением основного действия.
 
 ```php
 $item = new KodiItem();
 
-$item->setId(901)
-    ->setAction(KodiItem::ACTION_PLAY)
-    ->setTitle('Фильм')
-    ->setPath('https://example.com/video/movie.mp4')
-
+$item->setId(101)
+    ->setAction(KodiItem::ACTION_LIST)
+    ->setTitle('Открыть список')
+    ->setPath(Url::to(['/kodi/example/index'], true))
     ->setBeforeUrl(
-        'https://example.com/api/before?id=901'
-    )
-
-    ->setOnStartUrl(
-        'https://example.com/api/start?id=901'
-    )
-
-    ->setOnStopUrl(
-        'https://example.com/api/stop?id=901'
-    )
-
-    ->setInProgressUrl(
-        'https://example.com/api/progress?id=901'
+        Url::to(['/kodi/example/before', 'id' => 101], true)
     );
-
-$kodi->addItem($item);
 ```
 
-Эти методы передают соответствующие URL в JSON. Выполнение HTTP-запросов обеспечивается клиентской логикой Kodi и Tracker Service.
+Метод можно использовать и для элемента внутри диалогового списка:
+
+```php
+$option = new KodiItem();
+
+$option->setId(102)
+    ->setAction(KodiItem::ACTION_LIST)
+    ->setTitle('Открыть каталог')
+    ->setPath(Url::to(['/kodi/example/catalog'], true))
+    ->setBeforeUrl(
+        Url::to(['/kodi/example/before', 'id' => 102], true)
+    );
+
+$dialog->addDialogItem($option);
+```
+
+В результате URL предварительного запроса передаётся в поле `before` JSON-элемента.
+
+**Важно:** PHP-класс поддерживает назначение `before` любому элементу. Фактический вызов зависит от обработки соответствующего действия в Python-движке. В текущей реализации `before` обрабатывается перед действиями `list`, `play` и поиском. Для остальных маршрутов требуется соответствующая обработка в Python.
+
+### 9.2. Формат ответа сервера — message
+
+Сервер может вернуть сообщение, которое Kodi-плагин покажет пользователю в виде системного уведомления (notification).
+
+Формат ответа:
+
+```php
+return $this->asJson([
+    'message' => [
+        'title' => 'Заголовок уведомления',
+        'plop' => 'Текст уведомления',
+    ]
+]);
+```
+
+Поля:
+
+| Поле | Назначение |
+|---|---|
+| `message` | Объект сообщения |
+| `title` | Заголовок уведомления |
+| `plop` | Текст уведомления |
+
+Например, обработчик предварительного запроса:
+
+```php
+public function actionBefore()
+{
+    return $this->asJson([
+        'message' => [
+            'title' => 'Before',
+            'plop' => 'Выполнено. IP: '
+                . Yii::$app->request->userIP,
+        ]
+    ]);
+}
+```
+
+Python-движок проверяет наличие объекта `message` и показывает уведомление через `xbmcgui.Dialog().notification()`.
+
+Таким образом, сервер может передавать пользователю информацию о выполнении операции, результатах проверки, ошибках или других событиях.
+
+### 9.3. OnStart — начало воспроизведения
+
+Метод `setOnStartUrl()` назначает URL, который вызывается при начале воспроизведения видео.
+
+```php
+$item->setOnStartUrl(
+    Url::to(['/kodi/example/onstart', 'id' => $item->getId()], true)
+);
+```
+
+Пример Yii2 action:
+
+```php
+public function actionOnstart($id)
+{
+    return $this->asJson([
+        'message' => [
+            'title' => 'onStart',
+            'plop' => 'Выполнено ID: ' . $id,
+        ]
+    ]);
+}
+```
+
+Ответ с `message` будет показан пользователю в виде уведомления Kodi.
+
+### 9.4. OnStop — завершение воспроизведения
+
+Метод `setOnStopUrl()` назначает URL, который вызывается при остановке или завершении воспроизведения.
+
+```php
+$item->setOnStopUrl(
+    Url::to(['/kodi/example/onstop', 'id' => $item->getId()], true)
+);
+```
+
+Пример Yii2 action:
+
+```php
+public function actionOnstop($id, $time = null)
+{
+    return $this->asJson([
+        'message' => [
+            'title' => 'onStop',
+            'plop' => 'Воспроизведение остановлено. '
+                . 'Время: ' . $time,
+        ]
+    ]);
+}
+```
+
+Параметр `time` передаётся трекером и содержит текущую позицию воспроизведения.
+
+### 9.5. InProgress — периодическая передача позиции
+
+Метод `setInProgressUrl()` назначает URL для периодической отправки текущей позиции воспроизведения.
+
+```php
+$item->setInProgressUrl(
+    Url::to(['/kodi/example/inprogress', 'id' => $item->getId()], true)
+);
+```
+
+Пример Yii2 action:
+
+```php
+public function actionInprogress($id, $time = null)
+{
+    // Сохраняем текущую позицию просмотра.
+    // $time — время воспроизведения в секундах.
+
+    return $this->asJson([]);
+}
+```
+
+В текущей реализации трекер отправляет прогресс примерно каждые 30 секунд во время активного воспроизведения.
+
+### 9.6. Как работают уведомления
+
+Механизм уведомлений реализован на стороне Python и использует общий формат `message`.
+
+Существуют два основных сценария:
+
+1. **Обычные запросы плагина.** Базовый движок получает JSON-ответ, проверяет наличие `message` и отображает уведомление.
+2. **События воспроизведения.** Сервис `service.video.uryumtsev.tracker` получает ответ сервера для `onStart`, `onStop` или `inProgress`. Если ответ содержит `message`, сервис передаёт его монитору уведомлений, который показывает notification.
+
+Пример универсального ответа:
+
+```json
+{
+    "message": {
+        "title": "Операция выполнена",
+        "plop": "Данные успешно обработаны"
+    }
+}
+```
+
+Если уведомление не требуется, сервер может вернуть пустой JSON-объект:
+
+```php
+return $this->asJson([]);
+```
+
+**Важно:** `before`, `onStart`, `onStop` и `inProgress` — разные callback-механизмы. `before` относится к предварительному запросу перед действием, а остальные три используются трекером воспроизведения.
+
+### 9.7. Контекстные действия
+
+Для добавления контекстного действия используется метод `addContextMenuItem()`:
+
+```php
+$item->addContextMenuItem(
+    'Обновить информацию',
+    Url::to(['/kodi/example/context', 'id' => $item->getId()], true),
+    KodiItem::ACTION_RUN_PLUGIN
+);
+```
+
+Пример обработчика:
+
+```php
+public function actionContext($id)
+{
+    return $this->asJson([
+        'message' => [
+            'title' => 'Context',
+            'plop' => 'Выполнено ID: ' . $id,
+        ]
+    ]);
+}
+```
+
+Python-плагин выполняет запрос и показывает уведомление, если сервер вернул объект `message`.
 
 ## 10. Дополнительные метаданные
 

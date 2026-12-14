@@ -1,0 +1,42 @@
+[
+    {
+        "id": 801,
+        "action": "list",
+        "title": "Открыть каталог из GET LIST",
+        "url": "https://example.com/kodi/catalog/from-get",
+        "setIsFolder": 1,
+        "before": "https://example.com/kodi/before?id=801"
+    },
+    {
+        "id": 802,
+        "action": "play",
+        "title": "Воспроизвести видео из GET LIST",
+        "titleMedia": "Видео, выбранное в GET LIST",
+        "url": "https://example.com/media/get-list-video.mp4",
+        "setIsFolder": 0,
+        "clearlogo": "https://example.com/images/movie-logo.png",
+        "onStart": "https://example.com/kodi/onstart?id=802",
+        "onStop": "https://example.com/kodi/onstop?id=802",
+        "inProgress": "https://example.com/kodi/progress?id=802"
+    },
+    {
+        "id": 803,
+        "action": "openDialogSearch",
+        "title": "Запустить поиск из GET LIST",
+        "url": "https://example.com/kodi/search",
+        "before": "https://example.com/kodi/before-search"
+    },
+    {
+        "id": 804,
+        "action": "runPlugin",
+        "title": "Выполнить команду из GET LIST",
+        "url": "https://example.com/kodi/task/from-get-list"
+    },
+    {
+        "id": 805,
+        "action": "play",
+        "title": "Продолжить воспроизведение",
+        "url": "https://example.com/media/resume.mp4",
+        "setResumePoint": 900
+    }
+]

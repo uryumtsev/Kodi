@@ -25,6 +25,8 @@ source/*
 !source/plugin.video.uryumtsev.example/
 !source/plugin.video.uryumtsev.example/**
 
+!source/README.md
+
 # 5. Исключаем системный мусор и кеш Python внутри плагинов
 .DS_Store
 Thumbs.db

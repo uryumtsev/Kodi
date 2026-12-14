@@ -728,7 +728,7 @@ $dialog->setId(802)
     ->setAction(KodiItem::ACTION_DIALOG_GET)
     ->setTitle('Выберите видео')
     ->setPath(
-        Url::to(['/kodi/example-video3/dialogitems'], true)
+       'https://example.com/kodi/get-dialog'
     );
 
 $kodi->addItem($dialog);
@@ -754,18 +754,8 @@ private function getDialogExamples(): array
     $d1->setId(101)
         ->setAction(KodiItem::ACTION_LIST)
         ->setTitle('List ' . $d1->getId())
-        ->setPath(
-            Url::to([
-                '/kodi/example-video3/index',
-                'id' => $d1->getId()
-            ], true)
-        )
-        ->setBeforeUrl(
-            Url::to([
-                '/kodi/example-video3/before',
-                'id' => $d1->getId()
-            ], true)
-        );
+        ->setPath('https://example.com?id=' . $d1->getId())
+		->setBeforeUrl('https://example.com?id=' . $d1->getId());
 
     $items[] = $d1;
 
@@ -775,15 +765,8 @@ private function getDialogExamples(): array
     $d2->setId(102)
         ->setAction(KodiItem::ACTION_DIALOG_SEARCH)
         ->setTitle('Поиск')
-        ->setPath(
-            Url::to(['/kodi/example-video3/search'], true)
-        )
-        ->setBeforeUrl(
-            Url::to([
-                '/kodi/example-video3/before',
-                'id' => $d2->getId()
-            ], true)
-        );
+        ->setPath('https://example.com?id=' . $d2->getId())
+		->setBeforeUrl('https://example.com?id=' . $d2->getId());
 
     $items[] = $d2;
 
@@ -794,13 +777,8 @@ private function getDialogExamples(): array
         ->setAction(KodiItem::ACTION_PLAY)
         ->setTitle('Play № 1')
         ->setTitleMedia('Видео ' . $d3->getId())
-        ->setPath($this->video_example[array_rand($this->video_example)])
-        ->setBeforeUrl(
-            Url::to([
-                '/kodi/example-video3/before',
-                'id' => $d3->getId()
-            ], true)
-        )
+        ->setPath('https://example.com?id=' . $d3->getId())
+		->setBeforeUrl('https://example.com?id=' . $d3->getId())
         ->addArt(
             ['clearlogo'],
             $this->icon_example[array_rand($this->icon_example)]
@@ -904,9 +882,9 @@ $item = new KodiItem();
 $item->setId(101)
     ->setAction(KodiItem::ACTION_LIST)
     ->setTitle('Открыть список')
-    ->setPath(Url::to(['/kodi/example/index'], true))
+    ->setPath('https://example.com?id=' . $item->getId())
     ->setBeforeUrl(
-        Url::to(['/kodi/example/before', 'id' => 101], true)
+        "https://example.com/kodi/before?id=101"
     );
 ```
 
@@ -918,9 +896,9 @@ $option = new KodiItem();
 $option->setId(102)
     ->setAction(KodiItem::ACTION_LIST)
     ->setTitle('Открыть каталог')
-    ->setPath(Url::to(['/kodi/example/catalog'], true))
+    ->setPath('https://example.com?id=' . $item->getId())
     ->setBeforeUrl(
-        Url::to(['/kodi/example/before', 'id' => 102], true)
+		"https://example.com/kodi/before?id=102"
     );
 
 $dialog->addDialogItem($option);
@@ -978,7 +956,7 @@ Python-движок проверяет наличие объекта `message` �
 
 ```php
 $item->setOnStartUrl(
-    Url::to(['/kodi/example/onstart', 'id' => $item->getId()], true)
+    "https://example.com?id=324234"
 );
 ```
 
@@ -1004,7 +982,7 @@ public function actionOnstart($id)
 
 ```php
 $item->setOnStopUrl(
-    Url::to(['/kodi/example/onstop', 'id' => $item->getId()], true)
+     "https://example.com?id=324234"
 );
 ```
 
@@ -1031,7 +1009,7 @@ public function actionOnstop($id, $time = null)
 
 ```php
 $item->setInProgressUrl(
-    Url::to(['/kodi/example/inprogress', 'id' => $item->getId()], true)
+     "https://example.com/in-progress?id=324234" //Kodi добавит time автоматически
 );
 ```
 
@@ -1084,7 +1062,7 @@ return $this->asJson([]);
 ```php
 $item->addContextMenuItem(
     'Обновить информацию',
-    Url::to(['/kodi/example/context', 'id' => $item->getId()], true),
+    "https://example.com/context?id=38"
     KodiItem::ACTION_RUN_PLUGIN
 );
 ```

@@ -1,1 +1,193 @@
-{"xbmcplugin":{"setPluginCategory":"Video Example ","setContent":"videos"},"list":[{"action":"list","id":101,"setIsFolder":1,"InfoTagVideo":{"setTitle":"Example list ","setPath":"https://raw.githubusercontent.com/uryumtsev/Kodi/main/example.json","setPlot":"Contrary to popular belief...","setPlotOutline":"Contrary to popular belief...","setMediaType":"file"},"setArt":{"icon":"icons\\Comedy.png","thumb":"icons\\Comedy.png","poster":"icons\\Comedy.png","fanart":"icons\\Comedy.png","banner":"icons\\Comedy.png","clearart":"icons\\Comedy.png","clearlogo":"icons\\Comedy.png","landscape":"icons\\Comedy.png"}}]}
+{
+    "xbmcplugin": {
+        "setPluginCategory": "Kodi: все типы элементов",
+        "setContent": "videos"
+    },
+    "viewMode": 500,
+    "list": [
+        {
+            "action": "list",
+            "id": 101,
+            "setIsFolder": 1,
+            "InfoTagVideo": {
+                "setTitle": "1. Каталог",
+                "setPath": "https://example.com/kodi/catalog",
+                "setPlot": "Открывает вложенный каталог через Container.Update.",
+                "setMediaType": "file"
+            },
+            "setArt": {
+                "icon": "icons/folder.png",
+                "thumb": "icons/folder.png",
+                "poster": "icons/folder.png"
+            },
+            "before": "https://example.com/kodi/before?id=101"
+        },
+        {
+            "action": "play",
+            "id": 201,
+            "setIsFolder": 0,
+            "InfoTagVideo": {
+                "setTitle": "2. Фильм — обычное воспроизведение",
+                "setPath": "https://example.com/media/movie.mp4",
+                "setPlot": "Пример воспроизведения видео с метаданными.",
+                "setMediaType": "movie",
+                "setYear": 2024,
+                "setGenres": [
+                    "Фантастика",
+                    "Драма"
+                ],
+                "setDuration": 7200
+            },
+            "setArt": {
+                "poster": "https://example.com/images/movie-poster.jpg",
+                "fanart": "https://example.com/images/movie-fanart.jpg",
+                "clearlogo": "https://example.com/images/movie-logo.png"
+            },
+            "titleMedia": "Фильм — заголовок плеера",
+            "before": "https://example.com/kodi/before?id=201",
+            "onStart": "https://example.com/kodi/onstart?id=201",
+            "onStop": "https://example.com/kodi/onstop?id=201",
+            "inProgress": "https://example.com/kodi/progress?id=201"
+        },
+        {
+            "action": "play",
+            "id": 202,
+            "setIsFolder": 0,
+            "InfoTagVideo": {
+                "setTitle": "3. Видео — продолжить просмотр",
+                "setPath": "https://example.com/media/continue.mp4",
+                "setMediaType": "episode",
+                "setDuration": 5400,
+                "setResumePoint": 1250
+            },
+            "titleMedia": "Видео с точкой продолжения",
+            "onStart": "https://example.com/kodi/onstart?id=202",
+            "onStop": "https://example.com/kodi/onstop?id=202",
+            "inProgress": "https://example.com/kodi/progress?id=202"
+        },
+        {
+            "action": "image",
+            "id": 301,
+            "setIsFolder": 0,
+            "InfoTagPicture": {
+                "setTitle": "4. Изображение",
+                "setPath": "https://example.com/images/gallery/photo.jpg"
+            },
+            "setArt": {
+                "thumb": "https://example.com/images/gallery/photo-preview.jpg"
+            }
+        },
+        {
+            "action": "openDialogSearch",
+            "id": 401,
+            "setIsFolder": 1,
+            "InfoTagVideo": {
+                "setTitle": "5. Диалог поиска",
+                "setPath": "https://example.com/kodi/search",
+                "setPlot": "Открывает ввод текста; сервер получает параметр query."
+            },
+            "before": "https://example.com/kodi/before-search"
+        },
+        {
+            "action": "openDialogGet",
+            "id": 402,
+            "setIsFolder": 1,
+            "InfoTagVideo": {
+                "setTitle": "6. Диалог GET LIST",
+                "setPath": "https://raw.githubusercontent.com/uryumtsev/Kodi/examples/all-kodi-item-actions/example-list.json",
+                "setPlot": "Загружает с сервера плоский JSON-массив вариантов и показывает диалог выбора."
+            }
+        },
+        {
+            "action": "openDialogList",
+            "id": 403,
+            "setIsFolder": 1,
+            "InfoTagVideo": {
+                "setTitle": "7. Локальный диалог LIST",
+                "setPath": "https://example.com/kodi/unused",
+                "setPlot": "Показывает варианты из dialogItems, уже включённых в этот ответ."
+            },
+            "dialogItems": [
+                {
+                    "id": 4031,
+                    "action": "list",
+                    "title": "Открыть каталог из диалога",
+                    "url": "https://example.com/kodi/catalog/from-dialog",
+                    "setIsFolder": 1,
+                    "before": "https://example.com/kodi/before?id=4031"
+                },
+                {
+                    "id": 4032,
+                    "action": "play",
+                    "title": "Воспроизвести видео из диалога",
+                    "titleMedia": "Видео из локального диалога",
+                    "url": "https://example.com/media/dialog-video.mp4",
+                    "setIsFolder": 0,
+                    "onStart": "https://example.com/kodi/onstart?id=4032",
+                    "onStop": "https://example.com/kodi/onstop?id=4032",
+                    "inProgress": "https://example.com/kodi/progress?id=4032",
+                    "clearlogo": "https://example.com/images/movie-logo.png"
+                },
+                {
+                    "id": 4033,
+                    "action": "openDialogSearch",
+                    "title": "Поиск из диалога",
+                    "url": "https://example.com/kodi/search",
+                    "before": "https://example.com/kodi/before-search"
+                }
+            ]
+        },
+        {
+            "action": "runPlugin",
+            "id": 501,
+            "setIsFolder": 1,
+            "InfoTagVideo": {
+                "setTitle": "8. Выполнить runPlugin",
+                "setPath": "https://example.com/kodi/task/run",
+                "setPlot": "Выполняет серверный GET-запрос, обрабатывает message и обновляет каталог."
+            }
+        },
+        {
+            "action": "list",
+            "id": 601,
+            "setIsFolder": 1,
+            "InfoTagVideo": {
+                "setTitle": "9. Контекстное меню",
+                "setPath": "https://example.com/kodi/favorites",
+                "setPlot": "Пример элемента с дополнительными командами контекстного меню."
+            },
+            "addContextMenuItems": [
+                {
+                    "label": "Обновить каталог",
+                    "url": "https://example.com/kodi/refresh",
+                    "action": "runPlugin"
+                },
+                {
+                    "label": "Открыть избранное",
+                    "url": "https://example.com/kodi/favorites",
+                    "action": "list"
+                }
+            ]
+        },
+        {
+            "action": "list",
+            "id": 701,
+            "setIsFolder": 1,
+            "InfoTagVideo": {
+                "setTitle": "10. ART и дополнительные InfoTagVideo",
+                "setPath": "https://example.com/kodi/metadata",
+                "setPlot": "Демонстрация расширенных метаданных и полного набора ART."
+            },
+            "setArt": {
+                "icon": "icons/item.png",
+                "thumb": "images/thumb.jpg",
+                "poster": "images/poster.jpg",
+                "fanart": "images/fanart.jpg",
+                "banner": "images/banner.jpg",
+                "clearart": "images/clearart.png",
+                "clearlogo": "images/clearlogo.png",
+                "landscape": "images/landscape.jpg"
+            }
+        }
+    ]
+}

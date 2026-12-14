@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings version="2">
+    <section id="general">
+        <category id="logging" label="Логирование">
+            <group id="1" label="Уровень логов">
+                <setting id="log_level" type="integer" label="Уровень логирования" default="0">
+                    <level>0</level>
+                    <constraints>
+                        <options>
+                            <option label="Тихий (только ошибки)">0</option>
+                            <option label="Нормальный">1</option>
+                            <option label="Отладочный">2</option>
+                        </options>
+                    </constraints>
+                    <control type="spinner" format="string"/>
+                </setting>
+            </group>
+        </category>
+    </section>
+</settings>

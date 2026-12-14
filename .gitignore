@@ -1,0 +1,33 @@
+# 1. Игнорируем всё в корне папки kodi/
+/*
+
+# 2. Оставляем сам файл .gitignore
+!.gitignore
+!README.md
+!example.json
+
+# 3. Разрешаем папку models/, но блокируем в ней всё, кроме нужных файлов
+!models/
+models/*
+!models/Kodi3.php
+!models/KodiItem3.php
+
+# 4. Разрешаем папку source/, но блокируем в ней всё, кроме 3 нужных плагинов
+!source/
+source/*
+
+!source/plugin.video.uryumtsev.base/
+!source/plugin.video.uryumtsev.base/**
+
+!source/service.video.uryumtsev.tracker/
+!source/service.video.uryumtsev.tracker/**
+
+!source/plugin.video.uryumtsev.example/
+!source/plugin.video.uryumtsev.example/**
+
+# 5. Исключаем системный мусор и кеш Python внутри плагинов
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+

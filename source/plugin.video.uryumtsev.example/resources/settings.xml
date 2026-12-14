@@ -1,0 +1,6 @@
+<settings>
+	<setting id="api_url" type="text" label="Api URL" default="https://raw.githubusercontent.com/uryumtsev/Kodi/main/example.json"/>
+	
+	
+
+</settings>
